@@ -6,7 +6,7 @@ import { ticksAround } from './scale.ts'
 
 const WIDTH = 340
 const HEIGHT = 180
-const PLOT = { left: 40, right: 328, top: 10, bottom: 156 }
+const PLOT = { left: 48, right: 328, top: 10, bottom: 156 }
 
 type Point = { date: string; score: number }
 type Props = { points: Point[]; measure: Measure }

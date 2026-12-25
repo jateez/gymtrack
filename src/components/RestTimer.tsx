@@ -29,14 +29,24 @@ export function RestTimer({ endsAt, onChange }: Props) {
       <div className="flex items-baseline gap-2">
         <span className="text-xs font-bold tracking-wider uppercase opacity-80">Rest</span>
         <span role="timer" className="text-2xl font-extrabold tabular-nums">
-          {formatClock(remainingMs / 1000)}
+          {formatClock(Math.ceil(remainingMs / 1000))}
         </span>
       </div>
       <span className="flex items-center gap-0.5 text-sm">
-        <button type="button" className={button} onClick={() => onChange(endsAt - STEP_MS)}>
+        <button
+          type="button"
+          className={button}
+          aria-label="Subtract 15 seconds"
+          onClick={() => onChange(endsAt - STEP_MS <= Date.now() ? null : endsAt - STEP_MS)}
+        >
           −15s
         </button>
-        <button type="button" className={button} onClick={() => onChange(endsAt + STEP_MS)}>
+        <button
+          type="button"
+          className={button}
+          aria-label="Add 15 seconds"
+          onClick={() => onChange(endsAt + STEP_MS)}
+        >
           +15s
         </button>
         <button type="button" className={button} onClick={() => onChange(null)}>

@@ -263,6 +263,7 @@ export class ExercisePlayer {
     this.controls.dispose()
     this.clear()
     for (const skin of this.skins.values()) void skin.then((t) => t.dispose())
+    this.renderer.forceContextLoss()
     this.renderer.dispose()
   }
 

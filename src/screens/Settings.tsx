@@ -58,7 +58,12 @@ export function Settings({ preferences, onChangePreferences, ...account }: Props
       <section className="card text-sm text-muted">
         <h2 className="font-bold text-ink">Exercise models</h2>
         <p className="mt-1">
-          <a className="link" href="https://github.com/cihataykas/talktofit-3d-exercises">
+          <a
+            className="link"
+            href="https://github.com/cihataykas/talktofit-3d-exercises"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             TalktoFit 3D Exercises
           </a>{' '}
           by Mustafa Cihat Aykaş (<License href="LICENSE.txt" />) with gym machines from gym3d by
@@ -73,7 +78,7 @@ export function Settings({ preferences, onChangePreferences, ...account }: Props
 
 function License({ href }: { href: string }) {
   return (
-    <a className="link" href={`${EXERCISE_FILES}/${href}`}>
+    <a className="link" href={`${EXERCISE_FILES}/${href}`} target="_blank" rel="noopener noreferrer">
       MIT license
     </a>
   )

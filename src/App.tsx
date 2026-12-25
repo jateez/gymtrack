@@ -3,12 +3,14 @@ import { Elapsed } from './components/Elapsed.tsx'
 import { ErrorNote } from './components/ErrorNote.tsx'
 import { ExerciseList } from './components/ExerciseList.tsx'
 import { ExerciseSheet } from './components/ExerciseSheet.tsx'
+import { RestTimer } from './components/RestTimer.tsx'
 import { SyncNote } from './components/SyncNote.tsx'
 import { TabBar, type Tab } from './components/TabBar.tsx'
 import { useGymStore, useSnapshot } from './hooks/useGym.ts'
 import { useNow } from './hooks/useNow.ts'
 import { useOfflineDemos } from './hooks/useOfflineDemos.ts'
 import { useSaved } from './hooks/useSaved.ts'
+import { useScreenOn } from './hooks/useScreenOn.ts'
 import { reopenWorkout, startWorkout } from './lib/active-workout.ts'
 import { DEFAULT_PREFERENCES } from './lib/preferences.ts'
 import { exerciseUse } from './lib/progress.ts'
@@ -49,6 +51,7 @@ function Gym({ store, userId }: { store: GymStore; userId: string }) {
   const [demo, setDemo] = useState<Exercise | null>(null)
   const uses = useMemo(() => exerciseUse(workouts), [workouts])
   useOfflineDemos(routines, preferences.body)
+  useScreenOn(active !== null && active.finishedAt === null)
 
   function open(workout: ActiveWorkout) {
     setActive(workout)
@@ -111,6 +114,23 @@ function Gym({ store, userId }: { store: GymStore; userId: string }) {
     </>
   )
 
+  const restTimer = active && active.restEndsAt !== null && (
+    <div
+      className={
+        isMinimized
+          ? 'mx-auto w-full max-w-lg px-4 pb-2'
+          : 'fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
+      }
+    >
+      <div className="mx-auto max-w-lg">
+        <RestTimer
+          endsAt={active.restEndsAt}
+          onChange={(restEndsAt) => setActive({ ...active, restEndsAt })}
+        />
+      </div>
+    </div>
+  )
+
   if (active && !isMinimized) {
     return (
       <>
@@ -125,6 +145,7 @@ function Gym({ store, userId }: { store: GymStore; userId: string }) {
           onMinimize={() => setIsMinimized(true)}
           onShowDemo={setDemo}
         />
+        {restTimer}
         {sheets}
       </>
     )
@@ -172,6 +193,7 @@ function Gym({ store, userId }: { store: GymStore; userId: string }) {
         )}
       </main>
       <div className="fixed inset-x-0 bottom-0">
+        {restTimer}
         {active && (
           <button
             type="button"

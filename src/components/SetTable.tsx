@@ -68,7 +68,12 @@ export function SetTable({ measure, sets, previous, onChange }: Props) {
                 field={field}
                 label={`${name}, ${LABELS[field]}`}
                 value={set[field]}
-                onChange={(value) => onChange(set.id, { [field]: value })}
+                onChange={(value) =>
+                  onChange(set.id, {
+                    [field]: value,
+                    ...(value === null && set.isDone ? { isDone: false } : {}),
+                  })
+                }
               />
             ))}
             <button

@@ -53,7 +53,7 @@ export function Progress({ workouts, now, onOpen }: Props) {
         <h2 className="text-xs font-bold tracking-wider text-muted uppercase">Your exercises</h2>
         <p className="mt-1 text-xs text-muted">Latest best set compared with your first session.</p>
         <ul className="mt-1 divide-y divide-line">
-          {trends.map(({ exercise, first, latest }) => (
+          {trends.map(({ exercise, first, latest, sessions }) => (
             <li key={exercise.id}>
               <button
                 type="button"
@@ -63,7 +63,7 @@ export function Progress({ workouts, now, onOpen }: Props) {
                 <span className="min-w-0">{exercise.name}</span>
                 <span className="shrink-0 text-right text-sm">
                   <span className="font-bold">{formatScore(exercise.measure, latest)}</span>
-                  <Change from={first} to={latest} />
+                  <Change from={first} to={latest} sessions={sessions} />
                 </span>
               </button>
             </li>
@@ -74,11 +74,12 @@ export function Progress({ workouts, now, onOpen }: Props) {
   )
 }
 
-function Change({ from, to }: { from: number; to: number }) {
+function Change({ from, to, sessions }: { from: number; to: number; sessions: number }) {
+  if (sessions < 2) return <span className="block text-xs text-muted">First session</span>
   const percent = Math.round((to / from - 1) * 100)
-  if (percent === 0) return <span className="block text-muted">no change</span>
+  if (percent === 0) return <span className="block text-xs text-muted">No change</span>
   return (
-    <span className={`block ${percent > 0 ? 'text-good' : 'text-bad'}`}>
+    <span className={`block text-xs font-semibold ${percent > 0 ? 'text-good' : 'text-bad'}`}>
       {percent > 0 ? '↑' : '↓'} {Math.abs(percent)}%
     </span>
   )
@@ -96,7 +97,7 @@ function summarize(workouts: Workout[], now: Date) {
       const exercise = findExercise(id)
       const scores = exercise ? sessionsOf(workouts, exercise).flatMap(({ best }) => best ?? []) : []
       return exercise && scores.length > 0
-        ? [{ exercise, first: scores[0], latest: scores.at(-1)! }]
+        ? [{ exercise, first: scores[0], latest: scores.at(-1)!, sessions: scores.length }]
         : []
     }),
   }

@@ -68,6 +68,10 @@ export default function ExerciseDemo({ exercise, body }: Props) {
   }
 
   function showMistake(id: string | null) {
+    if (id !== null) {
+      player.current?.select(0)
+      setMuscle(0)
+    }
     player.current?.compare(exercise.mistakes.find((item) => item.id === id) ?? null)
     setMistake(id)
   }
@@ -111,6 +115,7 @@ export default function ExerciseDemo({ exercise, body }: Props) {
             key={name}
             type="button"
             className="chip"
+            disabled={status !== 'ready'}
             aria-pressed={muscle === index + 1}
             onClick={() => showMuscle(index + 1)}
           >
@@ -128,6 +133,7 @@ export default function ExerciseDemo({ exercise, body }: Props) {
                 key={id}
                 type="button"
                 className="chip"
+                disabled={status !== 'ready'}
                 aria-pressed={mistake === id}
                 onClick={() => showMistake(mistake === id ? null : id)}
               >
