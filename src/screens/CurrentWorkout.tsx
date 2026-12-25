@@ -3,12 +3,10 @@ import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { Elapsed } from '../components/Elapsed.tsx'
 import { ErrorNote } from '../components/ErrorNote.tsx'
 import { ExerciseList } from '../components/ExerciseList.tsx'
-import { RestTimer } from '../components/RestTimer.tsx'
 import { SetTable } from '../components/SetTable.tsx'
 import { Sheet } from '../components/Sheet.tsx'
 import { findExercise } from '../exercises/catalog.ts'
 import { useAction } from '../hooks/useAction.ts'
-import { useScreenOn } from '../hooks/useScreenOn.ts'
 import {
   addSet,
   changeExercise,
@@ -47,7 +45,6 @@ export function CurrentWorkout(props: Props) {
     () => history.filter(({ id, started_at }) => id !== workout.id && Date.parse(started_at) < Date.parse(workout.startedAt)),
     [history, workout.id, workout.startedAt],
   )
-  useScreenOn(!isEditing)
 
   function updateSet(exercise: ActiveExercise, setId: string, values: Partial<ActiveSet>) {
     const next = changeExercise(workout, exercise.id, (current) => changeSet(current, setId, values))
@@ -61,8 +58,8 @@ export function CurrentWorkout(props: Props) {
 
   return (
     <>
-      <main className="mx-auto max-w-lg px-4 pt-[env(safe-area-inset-top)] pb-44">
-        <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between border-b-2 border-edge bg-page px-4 py-2 text-sm">
+      <main className="mx-auto max-w-lg px-4 pb-44">
+        <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between border-b-2 border-edge bg-page/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-sm backdrop-blur-md">
           <button type="button" className="min-h-11 pr-3 link" onClick={onMinimize}>
             Minimize
           </button>
@@ -121,7 +118,7 @@ export function CurrentWorkout(props: Props) {
         </label>
         {done > 0 && open > 0 && (
           <p className="mt-3 text-center text-sm text-muted">
-            Only ticked sets are saved. {open} {open === 1 ? 'is' : 'are'} still open.
+            Only ticked sets are saved — {open} unticked {open === 1 ? 'set' : 'sets'} remaining.
           </p>
         )}
         <ConfirmButton
@@ -131,17 +128,6 @@ export function CurrentWorkout(props: Props) {
           onConfirm={onDiscard}
         />
       </main>
-
-      {workout.restEndsAt !== null && (
-        <div className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="mx-auto max-w-lg">
-            <RestTimer
-              endsAt={workout.restEndsAt}
-              onChange={(restEndsAt) => onChange({ ...workout, restEndsAt })}
-            />
-          </div>
-        </div>
-      )}
 
       {isAdding && (
         <Sheet title="Add exercise" onClose={() => setIsAdding(false)}>

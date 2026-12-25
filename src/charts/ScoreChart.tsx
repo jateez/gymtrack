@@ -6,7 +6,7 @@ import { ticksAround } from './scale.ts'
 
 const WIDTH = 340
 const HEIGHT = 180
-const PLOT = { left: 40, right: 328, top: 10, bottom: 156 }
+const PLOT = { left: 48, right: 328, top: 10, bottom: 156 }
 
 type Point = { date: string; score: number }
 type Props = { points: Point[]; measure: Measure }
@@ -61,7 +61,9 @@ export function ScoreChart({ points, measure }: Props) {
         tabIndex={0}
         onPointerDown={pick}
         onPointerMove={pick}
-        onPointerLeave={() => setPicked(null)}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== 'touch') setPicked(null)
+        }}
         onKeyDown={step}
       >
         {ticks.map((tick) => (
@@ -84,7 +86,7 @@ export function ScoreChart({ points, measure }: Props) {
         <polyline
           points={points.map(({ score }, i) => `${x(times[i])},${y(score)}`).join(' ')}
           fill="none"
-          stroke="var(--ink)"
+          stroke="var(--accent)"
           strokeWidth={2.5}
           strokeLinejoin="round"
         />

@@ -51,14 +51,19 @@ export function Settings({ preferences, onChangePreferences, ...account }: Props
             <option value="female">Female</option>
           </select>
         </label>
-        <p className="text-sm text-muted">
-          The demos in your routines are saved on this phone, so they also work without signal.
+        <p className="text-xs text-muted">
+          Routines&apos; 3D demos are cached locally so they work offline at the gym.
         </p>
       </section>
       <section className="card text-sm text-muted">
         <h2 className="font-bold text-ink">Exercise models</h2>
         <p className="mt-1">
-          <a className="link" href="https://github.com/cihataykas/talktofit-3d-exercises">
+          <a
+            className="link"
+            href="https://github.com/cihataykas/talktofit-3d-exercises"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             TalktoFit 3D Exercises
           </a>{' '}
           by Mustafa Cihat Aykaş (<License href="LICENSE.txt" />) with gym machines from gym3d by
@@ -73,7 +78,7 @@ export function Settings({ preferences, onChangePreferences, ...account }: Props
 
 function License({ href }: { href: string }) {
   return (
-    <a className="link" href={`${EXERCISE_FILES}/${href}`}>
+    <a className="link" href={`${EXERCISE_FILES}/${href}`} target="_blank" rel="noopener noreferrer">
       MIT license
     </a>
   )
@@ -89,19 +94,20 @@ function SignOut({ store, userId, isTraining }: AccountProps) {
       if (store.getSnapshot().waitingCount > 0) {
         throw new Error('Some changes have not uploaded yet. Connect to the internet first.')
       }
+      store.close()
+      await LocalDatabase.delete(userId)
       const { error: failure } = await auth.signOut({ scope: 'local' })
       if (failure) throw failure
-      await LocalDatabase.delete(userId)
     })
 
   return (
     <div>
       {error && <ErrorNote message={error} />}
       <button type="button" className="button-quiet w-full" disabled={isBusy} onClick={signOut}>
-        Sign out
+        {isBusy ? 'Signing out…' : 'Sign out'}
       </button>
-      <p className="mt-2 text-center text-sm text-muted">
-        This also removes the saved copy from this device.
+      <p className="mt-2 text-center text-xs text-muted">
+        Clears the local offline copy from this device.
       </p>
     </div>
   )

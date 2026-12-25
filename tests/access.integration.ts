@@ -2,6 +2,13 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { supabaseConfig } from '../src/lib/supabase-config.ts'
 
+if (
+  !supabaseConfig.url.startsWith('http://127.0.0.1') &&
+  !supabaseConfig.url.startsWith('http://localhost')
+) {
+  throw new Error(`Refusing to run database tests against non-local Supabase: ${supabaseConfig.url}`)
+}
+
 const connect = () =>
   createClient(supabaseConfig.url, supabaseConfig.publishableKey, {
     auth: { persistSession: false },

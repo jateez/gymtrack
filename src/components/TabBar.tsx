@@ -10,24 +10,25 @@ const TABS: { name: Tab; label: string; icon: string }[] = [
 
 export function TabBar({ tab, onSelect }: { tab: Tab; onSelect: (tab: Tab) => void }) {
   return (
-    <nav className="border-t-2 border-edge bg-card pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto flex max-w-lg">
+    <nav className="border-t-2 border-edge bg-card/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto flex max-w-lg px-1">
         {TABS.map(({ name, label, icon }) => (
           <button
             key={name}
             type="button"
             onClick={() => onSelect(name)}
             aria-current={tab === name ? 'page' : undefined}
-            className="group flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] text-muted aria-[current=page]:font-bold aria-[current=page]:text-ink"
+            className="group flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted transition hover:text-ink aria-[current=page]:font-bold aria-[current=page]:text-accent"
           >
-            <span className="rounded-md px-3 py-0.5 group-aria-[current=page]:bg-accent group-aria-[current=page]:text-on-accent">
+            <span className="rounded-lg border-2 border-transparent px-2.5 py-0.5 transition group-aria-[current=page]:border-edge group-aria-[current=page]:bg-accent group-aria-[current=page]:text-on-accent group-aria-[current=page]:shadow-brutal-sm">
               <svg
                 viewBox="0 0 24 24"
-                className="size-6"
+                className="size-5"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2}
-                strokeLinecap="square"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
               >
                 <path d={icon} />

@@ -29,11 +29,19 @@ export class LocalDatabase {
       request.result.createObjectStore('queue', { keyPath: 'sequence' })
       request.result.createObjectStore('details')
     }
-    return new LocalDatabase(await settled(request))
+    const connection = await settled(request)
+    connection.onversionchange = () => connection.close()
+    return new LocalDatabase(connection)
   }
 
-  static async delete(userId: string): Promise<void> {
-    await settled(indexedDB.deleteDatabase(databaseName(userId)))
+  static delete(userId: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.deleteDatabase(databaseName(userId))
+      request.onsuccess = () => resolve()
+      request.onerror = () => reject(request.error)
+      request.onblocked = () =>
+        reject(new Error('Close other Gymtrack tabs first so local data can be removed.'))
+    })
   }
 
   async read(): Promise<SavedGym> {
@@ -52,12 +60,14 @@ export class LocalDatabase {
     }
   }
 
-  async saveChange(queued: QueuedChange): Promise<void> {
+  async saveChanges(items: QueuedChange[]): Promise<void> {
     await this.#write((stores) => {
-      stores.queue.put(queued)
-      const { change } = queued
-      if (change.type === 'save') stores[change.table].put(change.record)
-      else stores[change.table].delete(change.id)
+      for (const queued of items) {
+        stores.queue.put(queued)
+        const { change } = queued
+        if (change.type === 'save') stores[change.table].put(change.record)
+        else stores[change.table].delete(change.id)
+      }
     })
   }
 

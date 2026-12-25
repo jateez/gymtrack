@@ -12,12 +12,12 @@ export function FinishedSheet({ workout, workouts, onClose }: Props) {
   const facts = [
     { label: 'Time', value: formatDuration(workout.started_at, workout.finished_at) },
     { label: 'Working sets', value: String(setCount) },
-    { label: 'Total lifted', value: `${formatNumber(volume)} kg` },
+    ...(volume > 0 ? [{ label: 'Total lifted', value: `${formatNumber(volume)} kg` }] : []),
   ]
 
   return (
     <Sheet title="Workout saved" closeLabel="Done" onClose={onClose}>
-      <dl className="card grid grid-cols-3 gap-2">
+      <dl className={`card grid gap-2 ${facts.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
         {facts.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-xs text-muted">{label}</dt>
