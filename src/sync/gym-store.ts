@@ -17,6 +17,7 @@ export class GymStore {
   readonly #database: LocalDatabase
   readonly #listeners = new Set<() => void>()
   #gym: SavedGym
+  #nextSequence: number
   #syncError: string | null = null
   #snapshot: GymSnapshot
   #activeSync: Promise<void> | null = null
@@ -25,6 +26,7 @@ export class GymStore {
   private constructor(database: LocalDatabase, gym: SavedGym) {
     this.#database = database
     this.#gym = gym
+    this.#nextSequence = gym.queue.reduce((max, item) => Math.max(max, item.sequence), 0)
     this.#snapshot = this.#takeSnapshot()
   }
 
@@ -42,15 +44,20 @@ export class GymStore {
 
   /** Resolves once the changes are safe on this device; uploading happens afterwards. */
   readonly change = async (...changes: Change[]): Promise<void> => {
+    if (changes.length === 0) return
+    const queuedItems: QueuedChange[] = []
+    let nextData = this.#gym.data
     for (const change of changes) {
-      const queued = { sequence: (this.#gym.queue.at(-1)?.sequence ?? 0) + 1, change }
-      this.#gym = {
-        ...this.#gym,
-        data: applyChange(this.#gym.data, change),
-        queue: [...this.#gym.queue, queued],
-      }
-      await this.#database.saveChange(queued)
+      this.#nextSequence += 1
+      queuedItems.push({ sequence: this.#nextSequence, change })
+      nextData = applyChange(nextData, change)
     }
+    this.#gym = {
+      ...this.#gym,
+      data: nextData,
+      queue: [...this.#gym.queue, ...queuedItems],
+    }
+    await this.#database.saveChanges(queuedItems)
     this.#publish()
     void this.sync()
   }
@@ -74,10 +81,13 @@ export class GymStore {
     if (!this.#canSync()) return
     try {
       await requireSession()
+      let refusal: string | null = null
       do {
-        this.#syncError = await this.#upload()
+        const uploadError = await this.#upload()
+        if (uploadError) refusal = uploadError
         await this.#download()
       } while (this.#gym.queue.length > 0 && !this.#isClosed)
+      this.#syncError = refusal
     } catch (error) {
       this.#syncError = navigator.onLine ? messageOf(error) : null
     }

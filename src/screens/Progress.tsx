@@ -31,13 +31,17 @@ export function Progress({ workouts, now, onOpen }: Props) {
     <div className="space-y-4">
       <h1 className="py-2 title">Progress</h1>
       <section className="card">
-        <h2 className="mb-4 font-bold">Workouts per week</h2>
+        <h2 className="mb-4 text-xs font-bold tracking-wider text-muted uppercase">
+          Workouts per week
+        </h2>
         <WeekBars weeks={weeks} />
       </section>
 
       <section className="card">
-        <h2 className="font-bold">Sets per muscle, last {MUSCLE_DAYS} days</h2>
-        <p className="mb-4 text-sm text-muted">A muscle that only helps counts as half a set.</p>
+        <h2 className="text-xs font-bold tracking-wider text-muted uppercase">
+          Sets per muscle · last {MUSCLE_DAYS} days
+        </h2>
+        <p className="mt-1 mb-4 text-xs text-muted">Secondary muscles count as half a set.</p>
         {muscles.length > 0 ? (
           <MuscleBars muscles={muscles} />
         ) : (
@@ -46,8 +50,8 @@ export function Progress({ workouts, now, onOpen }: Props) {
       </section>
 
       <section className="card">
-        <h2 className="font-bold">Your exercises</h2>
-        <p className="text-sm text-muted">Best set of the latest workout, compared with the first.</p>
+        <h2 className="text-xs font-bold tracking-wider text-muted uppercase">Your exercises</h2>
+        <p className="mt-1 text-xs text-muted">Latest best set compared with your first session.</p>
         <ul className="mt-1 divide-y divide-line">
           {trends.map(({ exercise, first, latest }) => (
             <li key={exercise.id}>

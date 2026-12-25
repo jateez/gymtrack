@@ -11,6 +11,7 @@ export default function ExerciseDemo({ exercise, body }: Props) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [isPlaying, setIsPlaying] = useState(true)
   const [isInView, setIsInView] = useState(true)
+  const [isTabVisible, setIsTabVisible] = useState(() => !document.hidden)
   const [isSlow, setIsSlow] = useState(false)
   const [muscle, setMuscle] = useState(0)
   const [mistake, setMistake] = useState<string | null>(null)
@@ -40,14 +41,19 @@ export default function ExerciseDemo({ exercise, body }: Props) {
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => setIsInView(entries.at(-1)!.isIntersecting))
     observer.observe(canvas.current!)
-    return () => observer.disconnect()
+    const onVisibility = () => setIsTabVisible(!document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [])
 
-  // Drawing a demo that is scrolled out of view would only cost battery.
+  // Drawing a demo while scrolled out of view or backgrounded would only drain battery.
   useEffect(() => {
-    if (isPlaying && isInView) player.current?.play()
+    if (isPlaying && isInView && isTabVisible) player.current?.play()
     else player.current?.pause()
-  }, [isPlaying, isInView])
+  }, [isPlaying, isInView, isTabVisible])
 
   function toggleSlow() {
     if (player.current) player.current.speed = isSlow ? 1 : 0.4

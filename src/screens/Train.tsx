@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { exerciseName } from '../exercises/catalog.ts'
 import { addDays, dayLabel, isSameDay, weekStart } from '../lib/days.ts'
 import { inWeek } from '../lib/progress.ts'
@@ -20,7 +20,7 @@ type Props = {
 
 export function Train({ workouts, routines, uses, now, isTraining, onStart, onChange }: Props) {
   const [draft, setDraft] = useState<Routine | null>(null)
-  const planned = byLastDone(routines, workouts)
+  const planned = useMemo(() => byLastDone(routines, workouts), [routines, workouts])
 
   const addStarters = () =>
     onChange(
@@ -40,7 +40,7 @@ export function Train({ workouts, routines, uses, now, isTraining, onStart, onCh
             to your liking, or make your own.
           </p>
           <button type="button" className="button-primary mt-4 w-full" onClick={addStarters}>
-            Add push, pull and legs
+            Add Push / Pull / Legs
           </button>
         </section>
       )}
@@ -94,7 +94,7 @@ export function Train({ workouts, routines, uses, now, isTraining, onStart, onCh
             className="link min-h-11"
             onClick={() => onStart({ name: 'Workout', exercises: [] })}
           >
-            Start an empty workout
+            Start empty workout
           </button>
         )}
       </div>
@@ -114,10 +114,14 @@ export function Train({ workouts, routines, uses, now, isTraining, onStart, onCh
 
 /** The routine that was left the longest comes first. */
 function byLastDone(routines: Routine[], workouts: Workout[]) {
+  const latestByName = new Map<string, string>()
+  for (const workout of workouts) {
+    if (!latestByName.has(workout.name)) latestByName.set(workout.name, workout.started_at)
+  }
   return routines
     .map((routine) => ({
       routine,
-      lastDone: workouts.find(({ name }) => name === routine.name)?.started_at,
+      lastDone: latestByName.get(routine.name),
     }))
     .toSorted((a, b) => Date.parse(a.lastDone ?? '1970-01-01') - Date.parse(b.lastDone ?? '1970-01-01'))
 }

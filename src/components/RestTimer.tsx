@@ -11,7 +11,8 @@ type Props = { endsAt: number; onChange: (endsAt: number | null) => void }
 
 export function RestTimer({ endsAt, onChange }: Props) {
   const now = useClock()
-  const isOver = now >= endsAt
+  const remainingMs = Math.max(0, endsAt - now)
+  const isOver = remainingMs === 0
 
   useEffect(() => {
     if (!isOver) return
@@ -21,19 +22,22 @@ export function RestTimer({ endsAt, onChange }: Props) {
     // oxlint-disable-next-line react/exhaustive-deps
   }, [isOver])
 
-  const button = 'min-h-11 rounded-md px-3 font-bold'
+  const button = 'min-h-10 rounded-lg px-2.5 font-bold transition hover:bg-on-accent/15'
 
   return (
-    <div className="flex items-center justify-between rounded-md border-2 border-edge bg-accent py-1 pr-1 pl-4 text-on-accent">
-      <span role="timer" className="text-2xl font-extrabold tabular-nums">
-        {formatClock((endsAt - now) / 1000)}
-      </span>
-      <span className="text-sm">
+    <div className="flex items-center justify-between rounded-xl border-2 border-edge bg-accent py-1.5 pr-1.5 pl-4 text-on-accent shadow-brutal">
+      <div className="flex items-baseline gap-2">
+        <span className="text-xs font-bold tracking-wider uppercase opacity-80">Rest</span>
+        <span role="timer" className="text-2xl font-extrabold tabular-nums">
+          {formatClock(remainingMs / 1000)}
+        </span>
+      </div>
+      <span className="flex items-center gap-0.5 text-sm">
         <button type="button" className={button} onClick={() => onChange(endsAt - STEP_MS)}>
-          −15 s
+          −15s
         </button>
         <button type="button" className={button} onClick={() => onChange(endsAt + STEP_MS)}>
-          +15 s
+          +15s
         </button>
         <button type="button" className={button} onClick={() => onChange(null)}>
           Skip

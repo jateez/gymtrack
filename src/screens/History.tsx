@@ -29,7 +29,7 @@ export function History({ workouts, isTraining, onRepeat, onEdit, onChange }: Pr
     <div className="space-y-4">
       <h1 className="py-2 title">History</h1>
       {workouts.length === 0 && (
-        <p className="card text-sm text-muted">Finished workouts appear here.</p>
+        <p className="card text-sm text-muted">No workouts logged yet. Finish a session to see it here.</p>
       )}
       {workouts.slice(0, shownCount).map((workout) => (
         <button
@@ -84,7 +84,7 @@ export function History({ workouts, isTraining, onRepeat, onEdit, onChange }: Pr
                     })
                   }
                 >
-                  Do it again
+                  Repeat workout
                 </button>
                 <button
                   type="button"
